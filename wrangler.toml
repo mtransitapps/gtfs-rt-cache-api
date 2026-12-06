@@ -7,6 +7,13 @@ compatibility_flags = ["nodejs_compat"]
 [observability]
 enabled = true
 
+[[unsafe.bindings]]
+name = "RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1001"
+# max 30 requests per 60 seconds per IP
+simple = { limit = 30, period = 60 }
+
 [secrets]
 required = [ 
     "MT_GTFS_RT_ca_chambly_richelieu_carignan_citcrc", 
