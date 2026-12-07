@@ -24,13 +24,17 @@ export default {
       try {
         const clientIP = request.headers.get("CF-Connecting-IP");
         if (clientIP) {
-          const { success } = await env.RATE_LIMITER.limit({ key: clientIP });
-          if (!success) {
-            return new Response(JSON.stringify({ error: "Too Many Requests" }), {
-              status: 429,
-              headers: { "Content-Type": "application/json" }
-            });
-          }
+          const { success, reset } = await env.RATE_LIMITER.limit({ key: clientIP });  
+          if (!success) {  
+            const headers = { "Content-Type": "application/json" };  
+            if (reset) {  
+              headers["Retry-After"] = reset.toString();  
+            }  
+            return new Response(JSON.stringify({ error: "Too Many Requests" }), {  
+              status: 429,  
+              headers  
+            });  
+          } 
         }
       } catch (err) {
         console.error("Rate limiter failed:", err);

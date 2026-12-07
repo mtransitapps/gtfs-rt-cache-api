@@ -10,7 +10,7 @@ enabled = true
 [[unsafe.bindings]]
 name = "RATE_LIMITER"
 type = "ratelimit"
-namespace_id = "1001"
+namespace_id = "gtfs-rt-cache-api-rate-limiter"
 # max 30 requests per 60 seconds per IP
 simple = { limit = 30, period = 60 }
 
