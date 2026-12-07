@@ -22,13 +22,15 @@ export default {
   async fetch(request, env, ctx) {
     if (env.RATE_LIMITER) {
       try {
-        const clientIP = request.headers.get("CF-Connecting-IP") || "unknown";
-        const { success } = await env.RATE_LIMITER.limit({ key: clientIP });
-        if (!success) {
-          return new Response(JSON.stringify({ error: "Too Many Requests" }), {
-            status: 429,
-            headers: { "Content-Type": "application/json" }
-          });
+        const clientIP = request.headers.get("CF-Connecting-IP");
+        if (clientIP) {
+          const { success } = await env.RATE_LIMITER.limit({ key: clientIP });
+          if (!success) {
+            return new Response(JSON.stringify({ error: "Too Many Requests" }), {
+              status: 429,
+              headers: { "Content-Type": "application/json" }
+            });
+          }
         }
       } catch (err) {
         console.error("Rate limiter failed:", err);
