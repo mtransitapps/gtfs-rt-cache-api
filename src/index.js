@@ -20,6 +20,15 @@ const log = (message) => {
 
 export default {
   async fetch(request, env, ctx) {
+    const clientIP = request.headers.get("CF-Connecting-IP") || "unknown";
+    const { success } = await env.RATE_LIMITER.limit({ key: clientIP });
+    if (!success) {
+      return new Response(JSON.stringify({ error: "Too Many Requests" }), {
+        status: 429,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
     // logDebug(`[MT]> request url: '${request.url}'.`);
     const requestUrl = new URL(request.url);
     // logDebug(`[MT]> request url - host: '${requestUrl.host}'.`);
